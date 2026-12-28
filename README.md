@@ -1,4 +1,22 @@
-# Suites · Pas à pas
+# App’ Tle Suite + Physique/Chimie — V2 alpha
+
+**Candidat de développement, non publié.** Conservation du parcours mathématiques V1 (25 étapes, 5 modules, même clé de stockage et mêmes identifiants). Depuis le tableau de bord d’un profil, ouvrir Physique-Chimie Première, Terminale, Je passe mon BAC ou Mes compétences PC. Les données PC sont isolées par identifiant de profil, dans la clé `app-tle.pc.v2`. Export PC séparé ; aucune API, aucun abonnement.
+
+### Lot 1 — 28/12/2026
+- 22 micro-chapitres (10 Première, 12 Terminale), 44 exercices numériques progressifs.
+- 4 questions BAC originales, avec situations fictives de laboratoire et d’échographie ; indices, correction, renvoi au cours et bilan des notions à consolider.
+- Lien vers les sujets officiels 2026 ; pas de reproduction des annales ni de correction interactive des sujets officiels dans ce lot.
+- Garder tous les fichiers HTML, JS et CSS à la racine ensemble. Sur Netlify, redéployer sur le même domaine seulement après recette.
+
+### Recette et suite
+- `node tests/pc-test.cjs` : test déterministe des événements PC et du contenu.
+- `python tests/smoke.py` : tests navigateur de non-régression des suites ; nécessite Chromium fonctionnel.
+- Restent à réaliser : cours A→Z avec couverture exhaustive des programmes officiels (notamment optique ondulatoire, Doppler, acides faibles, synthèse avancée, mouvements et champs, méthodes expérimentales et incertitudes), exercices variés, annales officielles corrigées question par question, barèmes, parcours BAC complet et recette visuelle sur PC/smartphone. Pas d’intégration de contenu ANABAC sans autorisation.
+- Références : [programme Première](https://www.education.gouv.fr/sites/default/files/document/Physique-chimie-235878.pdf), [programme Terminale](https://www.education.gouv.fr/sites/default/files/document/Programme%20de%20physique-chimie%20de%20terminale%20g%C3%A9n%C3%A9rale-253485.pdf), [annales officielles 2026](https://www.education.gouv.fr/brevet-bac-et-cap-les-sujets-des-examens-2026-504911).
+
+---
+
+# Documentation historique du parcours maths (V1)
 
 Application pédagogique autonome, en français, pour découvrir et réviser les suites numériques jusqu’aux notions de Terminale spécialité mathématiques. **Aucune installation, aucun compte et aucune dépendance réseau** ne sont nécessaires à son fonctionnement.
 
