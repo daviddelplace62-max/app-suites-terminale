@@ -1,18 +1,33 @@
-# App’ Tle Suite + Physique/Chimie — V2 alpha
+# App’ Tle Suite + Physique/Chimie — V2.1 (28 décembre 2026)
 
-**Candidat de développement, non publié.** Conservation du parcours mathématiques V1 (25 étapes, 5 modules, même clé de stockage et mêmes identifiants). Depuis le tableau de bord d’un profil, ouvrir Physique-Chimie Première, Terminale, Je passe mon BAC ou Mes compétences PC. Les données PC sont isolées par identifiant de profil, dans la clé `app-tle.pc.v2`. Export PC séparé ; aucune API, aucun abonnement.
+Mise à jour de la V1, destinée à la révision du BAC blanc. Application statique autonome, sans compte, sans abonnement, ni API payante. Les 25 étapes et les 5 modules maths ainsi que la clé historique de sauvegarde sont maintenus. Les données PC sont isolées par identifiant de profil.
 
-### Lot 1 — 28/12/2026
-- 22 micro-chapitres (10 Première, 12 Terminale), 44 exercices numériques progressifs.
-- 4 questions BAC originales, avec situations fictives de laboratoire et d’échographie ; indices, correction, renvoi au cours et bilan des notions à consolider.
-- Lien vers les sujets officiels 2026 ; pas de reproduction des annales ni de correction interactive des sujets officiels dans ce lot.
-- Garder tous les fichiers HTML, JS et CSS à la racine ensemble. Sur Netlify, redéployer sur le même domaine seulement après recette.
+## Utilisation
+1. Ouvrir index.html depuis le dossier complet ou l'adresse du site hébergé.
+2. Choisir le profil existant ou en créer un si nécessaire.
+3. Depuis le tableau de bord choisir Suites, Physique-Chimie Première/Terminale, BAC Suites A/B/C, BAC physique-chimie, Annales officielles ou compétences.
+4. Le bouton « Nouvel exercice » fait varier les données ; une erreur permet de réessayer la même question avec des indices. Les annales authentiques gardent volontairement leurs données d'origine : utiliser les entraînements générés pour des variantes.
+5. Les validations restent acquises même en révision. La progression ne se synchronise pas entre appareils ou domaines. Conserver exactement l'origine de l'hébergement précédent et le navigateur afin de préserver les données.
 
-### Recette et suite
-- `node tests/pc-test.cjs` : test déterministe des événements PC et du contenu.
-- `python tests/smoke.py` : tests navigateur de non-régression des suites ; nécessite Chromium fonctionnel.
-- Restent à réaliser : cours A→Z avec couverture exhaustive des programmes officiels (notamment optique ondulatoire, Doppler, acides faibles, synthèse avancée, mouvements et champs, méthodes expérimentales et incertitudes), exercices variés, annales officielles corrigées question par question, barèmes, parcours BAC complet et recette visuelle sur PC/smartphone. Pas d’intégration de contenu ANABAC sans autorisation.
-- Références : [programme Première](https://www.education.gouv.fr/sites/default/files/document/Physique-chimie-235878.pdf), [programme Terminale](https://www.education.gouv.fr/sites/default/files/document/Programme%20de%20physique-chimie%20de%20terminale%20g%C3%A9n%C3%A9rale-253485.pdf), [annales officielles 2026](https://www.education.gouv.fr/brevet-bac-et-cap-les-sujets-des-examens-2026-504911).
+## Contenu
+- Suites : 25 étapes avec exercices paramétriques et correction.
+- Physique-Chimie : 37 micro-chapitres, 74 exercices paramétriques, exemples, formules, indices et bilan.
+- BAC suites : 12 QCM A/B/C renouvelables (arithmétique, géométrique et affine), modèles de méthodes issues des annales.
+- BAC PC : 16 questions paramétriques, dont des situations fictives médicales ; aucune utilisation clinique.
+- Annales officielles : 7 questions ciblées avec données de sujets 2025/2026, liens directs, corrections originales. Il ne s'agit pas de sujets complets corrigés.
+- Contenu de révision transversal, non substitut au cours, notamment aux travaux pratiques et démonstrations écrites.
+
+## Validation
+`node tests/pc-test.cjs` : 27 750 variantes vérifiées structurellement et parcours fonctionnels simulés (37 chapitres, 74 calculs, 16 BAC PC, 12 QCM suites, 7 annales, relance, profils et sauvegarde).
+`python tests/smoke.py` : recette navigateur des suites et de la mise en page. Elle nécessite Chromium fonctionnel ; impossible de l'exécuter dans l'environnement de développement actuel (binaire manquant, téléchargement 403). La recette réelle est encore nécessaire.
+Les contenus ne prétendent pas couvrir intégralement chaque capacité exigible du programme.
+
+## Déploiement
+Tous les fichiers racine HTML/CSS/JS doivent rester ensemble ; pas d'installation ni build.
+Pour Netlify Drop, redéployer le contenu de ce dossier **sur le site existant** (et non créer un autre site) ; pour Git connecté, déployer la branche source configurée. Vérifier le domaine actuel.
+Le site doit ouvrir l'application V2.1 et conserver les résultats à origine web identique. Valider le lien en production avant de déclarer la mise à jour publiée.
+
+Sources : programme officiel [Première](https://www.education.gouv.fr/sites/default/files/document/Physique-chimie-235878.pdf), [Terminale](https://www.education.gouv.fr/sites/default/files/document/Programme%20de%20physique-chimie%20de%20terminale%20g%C3%A9n%C3%A9rale-253485.pdf), [annales 2026](https://www.education.gouv.fr/brevet-bac-et-cap-les-sujets-des-examens-2026-504911). Les liens précis figurent dans les parcours.
 
 ---
 
