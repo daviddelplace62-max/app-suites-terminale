@@ -27,6 +27,8 @@
   let currentIndex = 0;
   let solved = false;
   let selectedAnswer = '';
+  let activeExercise = null;
+
   let feedback = null;
   let menuOpen = false;
   let modal = null;
@@ -66,6 +68,7 @@
           progress: {
             completed: done,
             attempts: progress.attempts && typeof progress.attempts === 'object' ? progress.attempts : {},
+            generations: progress.generations && typeof progress.generations === 'object' ? progress.generations : {},
             history: Array.isArray(progress.history) ? progress.history.filter(item => item && lessonIds.has(item.lessonId) && typeof item.correct === 'boolean').slice(-500) : [],
             lastLessonId: lessonIds.has(progress.lastLessonId) ? progress.lastLessonId : lessons[0].id
           }
@@ -90,7 +93,7 @@
   }
 
   function brand() {
-    return '<div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 25V19H13V13H19V7H25"/></svg></span><div><span class="brand-name">suites<span class="brand-dot">.</span></span><span class="brand-caption">UN PAS APRÈS L’AUTRE</span></div></div>';
+    return '<div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 25V19H13V13H19V7H25"/></svg></span><div><span class="brand-name">App’ Tle<span class="brand-dot">.</span></span><span class="brand-caption">SUITE + PHYSIQUE/CHIMIE</span></div></div>';
   }
 
   function progressBar(value, label) {
@@ -164,7 +167,7 @@
   function lessonPage() {
     const person = profile();
     const lesson = lessons[currentIndex];
-    const exercise = lesson.exercise;
+    const exercise = activeExercise || lesson.exercise;
     const ordinal = lesson.module.lessons.findIndex(item => item.id === lesson.id) + 1;
     return `<div class="lesson-topline"><span class="eyebrow">MODULE ${String(lesson.module.number).padStart(2, '0')} · ${escape(lesson.module.title)}</span><span class="lesson-count">Étape ${currentIndex + 1} / ${lessons.length}</span></div><div class="lesson-progress">${progressBar(percent(person), 'Étapes validées du parcours')}</div><div class="lesson-layout"><article class="lesson-main"><header><span class="section-label">${escape(lesson.eyebrow)}</span><h1 class="lesson-title">${escape(lesson.title)}</h1><p class="lesson-objective">${escape(lesson.objective)}</p></header><section class="lesson-card" aria-label="Micro-leçon"><span class="section-label">L’IDÉE À RETENIR</span><div class="lesson-copy">${lesson.paragraphs.map(text => `<p>${escape(text)}</p>`).join('')}</div><div class="formula-box">${escape(lesson.formula)}</div><div class="example-box"><span class="example-title">${escape(lesson.example.title)}</span><p>${escape(lesson.example.text)}</p></div></section>${chart(lesson.visual)}<section class="exercise-card" aria-labelledby="exercise-title"><div class="exercise-heading"><h2 id="exercise-title">À vous de jouer</h2><span class="exercise-type">${exercise.type === 'choice' ? 'Choix unique' : 'Calcul numérique'} · Validation obligatoire</span></div><p class="exercise-prompt">${escape(exercise.prompt)}</p><form id="exercise-form">${exercise.type === 'choice' ? `<fieldset class="choice-list"><legend class="sr-only">Choisissez une réponse</legend>${exercise.options.map((option, index) => `<label class="choice-option ${String(index) === selectedAnswer ? 'selected' : ''} ${feedback && String(index) === selectedAnswer ? feedback.correct ? 'correct' : 'incorrect' : ''}"><input type="radio" name="answer" value="${index}" data-testid="choice-${index}" ${String(index) === selectedAnswer ? 'checked' : ''} ${solved ? 'disabled' : ''}><span class="choice-marker" aria-hidden="true">${String.fromCharCode(65 + index)}</span><span>${escape(option)}</span></label>`).join('')}</fieldset>` : `<div class="number-answer"><label class="field-label" for="answer-number">Votre réponse</label><div class="input-row"><input class="answer-input" id="answer-number" data-testid="answer-number" name="answer" type="text" inputmode="decimal" autocomplete="off" placeholder="Entrez votre résultat" value="${escape(selectedAnswer)}" aria-describedby="number-help" ${solved ? 'disabled' : ''}>${exercise.unit ? `<span class="answer-unit">${escape(exercise.unit)}</span>` : ''}</div><p class="helper-text" id="number-help">Virgule, point ou fraction acceptés (ex. 0,5 ou 1/2).</p></div>`}<div class="exercise-actions"><button class="button ${solved ? 'secondary' : 'primary'}" type="submit" data-testid="check-answer" ${solved ? 'disabled' : ''}>${solved ? `Étape validée ${icons.check}` : `Vérifier ma réponse ${icons.arrow}`}</button><span class="helper-text">${solved ? 'Bien joué, vous pouvez avancer.' : 'Vous pouvez réessayer autant que nécessaire.'}</span></div></form>${feedbackHTML()}</section><nav class="lesson-navigation" aria-label="Navigation des étapes"><button class="button ghost" data-action="previous-lesson" data-testid="previous-lesson">${icons.back} ${currentIndex ? 'Étape précédente' : 'Mon parcours'}</button><button class="button primary" data-action="next-lesson" data-testid="next-lesson" ${solved ? '' : 'disabled'}>${currentIndex === lessons.length - 1 ? 'Terminer le parcours' : 'Étape suivante'} ${icons.arrow}</button></nav>${!solved ? '<p class="gatekeeper-note">Validez cet exercice pour débloquer la suite.</p>' : ''}</article><aside class="lesson-aside"><section class="lesson-outline"><span class="section-label">DANS CE MODULE</span><h3>${escape(lesson.module.title)}</h3>${lesson.module.lessons.map((item, index) => {
       const itemIndex = lessons.findIndex(entry => entry.id === item.id);
@@ -208,9 +211,12 @@
     else if (view === 'guide') content = profile() ? shell(guidePage()) : `<div class="welcome-page"><header class="welcome-header">${brand()}</header><main id="main-content" class="page-content guide-standalone" tabindex="-1">${guidePage()}</main></div>`;
     else content = shell(view === 'dashboard' ? dashboard() : view === 'history' ? historyPage() : view === 'complete' ? completionPage() : lessonPage());
     app.innerHTML = storageNotice() + content + modalHTML();
-    document.title = `${view === 'lesson' ? lessons[currentIndex].title : view === 'welcome' ? 'Apprendre les suites' : 'Votre parcours'} · Suites pas à pas`;
-    if (view === 'lesson' && solved) {
-      document.getElementById('exercise-form')?.insertAdjacentHTML('afterend', '<button class="text-button retry-lesson" data-action="retry-lesson">Refaire cet exercice</button>');
+    if (view === 'dashboard' && window.PC_APP) {
+      app.querySelector('#main-content').insertAdjacentHTML('afterbegin', '<nav class="pc-entrybar" aria-label="Autres matières"><button class="pc-entry" data-action="pc-premiere">Physique-Chimie · Première</button><button class="pc-entry" data-action="pc-terminale">Physique-Chimie · Terminale</button><button class="pc-entry" data-action="pc-bac">BAC physique-chimie</button><button class="pc-entry" data-action="pc-math">BAC suites · QCM A/B/C</button><button class="pc-entry" data-action="pc-skills">Mes compétences PC</button></nav>');
+    }
+    document.title = `${view === 'lesson' ? lessons[currentIndex].title : view === 'welcome' ? 'Apprendre les suites' : 'Votre parcours'} · App’ Tle Suite + Physique/Chimie`;
+    if (view === 'lesson') {
+      document.getElementById('exercise-form')?.insertAdjacentHTML('afterend', '<button class="text-button retry-lesson" data-action="retry-lesson">Nouvel exercice</button>');
     }
     if (modal) app.querySelector('[autofocus]')?.focus();
     else if (menuOpen && mobileQuery.matches) app.querySelector('.mobile-sidebar-close')?.focus();
@@ -220,6 +226,12 @@
     }
   }
 
+  function nextVariant(person,lesson){
+    const gens=person.progress.generations ||= {};
+    const previous=Number(gens[lesson.id] ?? person.progress.attempts[lesson.id]?.total ?? 0);
+    gens[lesson.id]=previous+1;
+    return previous ? window.TLE_VARIANTS.math(lesson.id,previous) : lesson.exercise;
+  }
   function goLesson(index) {
     const person = profile();
     if (!person || index < 0 || index >= lessons.length || index > frontier(person)) return;
@@ -228,6 +240,8 @@
       return;
     }
     currentIndex = index;
+    // Première visite : exercice historique. Toute nouvelle tentative de la notion : variante.
+    activeExercise = nextVariant(person, lessons[index]);
     solved = person.progress.completed.includes(lessons[index].id);
     selectedAnswer = '';
     feedback = solved ? { correct: true, message: 'Cette étape est déjà validée. Relisez-la librement, ou répondez de nouveau pour vous entraîner.' } : null;
@@ -253,7 +267,7 @@
   function checkAnswer(form) {
     if (view !== 'lesson' || solved) return;
     const lesson = lessons[currentIndex];
-    const exercise = lesson.exercise;
+    const exercise = activeExercise || lesson.exercise;
     const data = new FormData(form);
     selectedAnswer = String(data.get('answer') ?? '').trim();
     const value = exercise.type === 'number' ? parseNumber(selectedAnswer) : Number(selectedAnswer);
@@ -332,7 +346,10 @@
     const button = event.target.closest('[data-action]');
     if (!button || button.disabled) return;
     const action = button.dataset.action;
-    if (action === 'select-profile') {
+    if (action.startsWith('pc-') && profile() && window.PC_APP) {
+      const modes = {'pc-premiere':'Première','pc-terminale':'Terminale','pc-bac':'bac','pc-math':'math','pc-skills':'skills'};
+      window.PC_APP.open(profile(), () => { view = 'dashboard'; render(true); }, modes[action]);
+    } else if (action === 'select-profile') {
       state.activeProfileId = button.dataset.id;
       save(); view = 'dashboard'; render(true);
     } else if (action === 'switch-profile') {
@@ -358,6 +375,7 @@
       if (currentIndex === lessons.length - 1) { view = 'complete'; render(true); }
       else goLesson(currentIndex + 1);
     } else if (action === 'retry-lesson') {
+      activeExercise = nextVariant(profile(),lessons[currentIndex]); save();
       solved = false; feedback = null; selectedAnswer = ''; render();
       document.querySelector('[name="answer"]')?.focus();
     } else if (action === 'back') {
@@ -375,6 +393,7 @@
     else if (action === 'delete-profile') { modal = 'delete'; render(); }
     else if (action === 'cancel-modal') { modal = null; render(); app.querySelector('[data-action="delete-profile"]')?.focus(); }
     else if (action === 'confirm-delete') {
+      window.PC_APP?.remove(state.activeProfileId);
       state.profiles = state.profiles.filter(person => person.id !== state.activeProfileId);
       state.activeProfileId = null; save(); modal = null; view = 'welcome'; render(true);
     }

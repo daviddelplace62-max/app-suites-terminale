@@ -52,6 +52,8 @@ def choose_profile(page, name):
 
 
 def submit_answer(page, exercise, correct=True):
+    # The current generated exercise is derived from the persisted visit counter.
+    exercise = page.evaluate("""fallback => { const p=JSON.parse(localStorage.getItem('suites-pas-a-pas.v1')); const person=p.profiles.find(x=>x.id===p.activeProfileId); const id=person.progress.lastLessonId; const k=(person.progress.generations?.[id]||1)-1; return k>0?window.TLE_VARIANTS.math(id,k):fallback; }""", exercise)
     if exercise["type"] == "choice":
         answer = exercise["answer"] if correct else (exercise["answer"] + 1) % len(exercise["options"])
         page.get_by_test_id(f"choice-{answer}").check(force=True)
@@ -211,7 +213,7 @@ def run_http_flow(browser, base_url):
 
         # Un exercice révisé ne doit pas attribuer dix nouveaux points.
         page.get_by_test_id("start-course").click()
-        retry = page.get_by_role("button", name="Refaire cet exercice", exact=True)
+        retry = page.get_by_role("button", name="Nouvel exercice", exact=True)
         assert retry.is_visible()
         assert_mobile_menu(page)
         assert retry.is_visible()

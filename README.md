@@ -1,4 +1,37 @@
-# Suites · Pas à pas
+# App’ Tle Suite + Physique/Chimie — V2.1 (28 décembre 2026)
+
+Mise à jour de la V1, destinée à la révision du BAC blanc. Application statique autonome, sans compte, sans abonnement, ni API payante. Les 25 étapes et les 5 modules maths ainsi que la clé historique de sauvegarde sont maintenus. Les données PC sont isolées par identifiant de profil.
+
+## Utilisation
+1. Ouvrir index.html depuis le dossier complet ou l'adresse du site hébergé.
+2. Choisir le profil existant ou en créer un si nécessaire.
+3. Depuis le tableau de bord choisir Suites, Physique-Chimie Première/Terminale, BAC Suites A/B/C, BAC physique-chimie, Annales officielles ou compétences.
+4. Le bouton « Nouvel exercice » fait varier les données ; une erreur permet de réessayer la même question avec des indices. Les annales authentiques gardent volontairement leurs données d'origine : utiliser les entraînements générés pour des variantes.
+5. Les validations restent acquises même en révision. La progression ne se synchronise pas entre appareils ou domaines. Conserver exactement l'origine de l'hébergement précédent et le navigateur afin de préserver les données.
+
+## Contenu
+- Suites : 25 étapes avec exercices paramétriques et correction.
+- Physique-Chimie : 37 micro-chapitres, 74 exercices paramétriques, exemples, formules, indices et bilan.
+- BAC suites : 12 QCM A/B/C renouvelables (arithmétique, géométrique et affine), modèles de méthodes issues des annales.
+- BAC PC : 16 questions paramétriques, dont des situations fictives médicales ; aucune utilisation clinique.
+- Annales officielles : 7 questions ciblées avec données de sujets 2025/2026, liens directs, corrections originales. Il ne s'agit pas de sujets complets corrigés.
+- Contenu de révision transversal, non substitut au cours, notamment aux travaux pratiques et démonstrations écrites.
+
+## Validation
+`node tests/pc-test.cjs` : 27 750 variantes vérifiées structurellement et parcours fonctionnels simulés (37 chapitres, 74 calculs, 16 BAC PC, 12 QCM suites, 7 annales, relance, profils et sauvegarde).
+`python tests/smoke.py` : recette navigateur des suites et de la mise en page. Elle nécessite Chromium fonctionnel ; impossible de l'exécuter dans l'environnement de développement actuel (binaire manquant, téléchargement 403). La recette réelle est encore nécessaire.
+Les contenus ne prétendent pas couvrir intégralement chaque capacité exigible du programme.
+
+## Déploiement
+Tous les fichiers racine HTML/CSS/JS doivent rester ensemble ; pas d'installation ni build.
+Pour Netlify Drop, redéployer le contenu de ce dossier **sur le site existant** (et non créer un autre site) ; pour Git connecté, déployer la branche source configurée. Vérifier le domaine actuel.
+Le site doit ouvrir l'application V2.1 et conserver les résultats à origine web identique. Valider le lien en production avant de déclarer la mise à jour publiée.
+
+Sources : programme officiel [Première](https://www.education.gouv.fr/sites/default/files/document/Physique-chimie-235878.pdf), [Terminale](https://www.education.gouv.fr/sites/default/files/document/Programme%20de%20physique-chimie%20de%20terminale%20g%C3%A9n%C3%A9rale-253485.pdf), [annales 2026](https://www.education.gouv.fr/brevet-bac-et-cap-les-sujets-des-examens-2026-504911). Les liens précis figurent dans les parcours.
+
+---
+
+# Documentation historique du parcours maths (V1)
 
 Application pédagogique autonome, en français, pour découvrir et réviser les suites numériques jusqu’aux notions de Terminale spécialité mathématiques. **Aucune installation, aucun compte et aucune dépendance réseau** ne sont nécessaires à son fonctionnement.
 
