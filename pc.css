@@ -1,0 +1,20 @@
+#pc-app[hidden],#app[hidden]{display:none!important}
+#pc-app{color:#24352c;min-height:100vh;background:#f8f7f3;font-family:inherit}
+.pc-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px max(5vw,16px);background:#24352c;color:white;flex-wrap:wrap}
+.pc-header strong{font-size:clamp(17px,2.2vw,24px)}
+.pc-nav{display:flex;gap:8px;flex-wrap:wrap;padding:16px max(5vw,16px);border-bottom:1px solid #dfe4da;background:#fff}
+#pc-app button,.pc-entry{font:inherit;cursor:pointer;border:1px solid #b2c1b6;border-radius:12px;padding:11px 15px;background:#fff;color:#24352c;font-weight:650}
+#pc-app button:hover,.pc-entry:hover{background:#dbef87}
+#pc-app button:disabled{opacity:.55;cursor:not-allowed}
+.pc-main{max-width:1000px;margin:auto;padding:28px 20px 60px}
+.pc-main h1{font-size:clamp(28px,4vw,48px);line-height:1.15;margin:12px 0}
+.pc-main h2{font-size:22px;margin:0 0 12px}.pc-main h3{margin:18px 0 8px}
+.pc-main p{line-height:1.65;margin:10px 0 16px}
+.pc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+#pc-app .pc-card{background:white;border:1px solid #dfe4da;border-radius:18px;padding:20px;margin:12px 0;overflow-wrap:anywhere}
+#pc-app .pc-chapter{text-align:left;display:flex;flex-direction:column;gap:10px;margin:0;min-height:145px}
+.pc-chapter strong{font-size:20px}.pc-kicker{font-size:13px;font-weight:700;color:#53705b}
+.pc-formula{background:#e8f0db;padding:18px;border-radius:12px;font-size:clamp(18px,3vw,24px);font-weight:700}
+.pc-inputrow{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}.pc-inputrow input{min-width:0;flex:1 1 200px;padding:12px;border:1px solid #b2c1b6;border-radius:10px;font:inherit}
+#pc-app .pc-feedback{padding:15px;margin:12px 0;border-radius:10px}.pc-feedback.ok{background:#e0efcf}.pc-feedback.wrong{background:#fff1d2}
+#pc-app .pc-list{display:block;width:100%;margin:8px 0;text-align:left}.pc-entrybar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}.pc-entrybar .pc-entry{background:#e9f2d5}
