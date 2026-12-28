@@ -90,7 +90,7 @@
   }
 
   function brand() {
-    return '<div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 25V19H13V13H19V7H25"/></svg></span><div><span class="brand-name">suites<span class="brand-dot">.</span></span><span class="brand-caption">UN PAS APRÈS L’AUTRE</span></div></div>';
+    return '<div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 25V19H13V13H19V7H25"/></svg></span><div><span class="brand-name">App’ Tle<span class="brand-dot">.</span></span><span class="brand-caption">SUITE + PHYSIQUE/CHIMIE</span></div></div>';
   }
 
   function progressBar(value, label) {
@@ -208,7 +208,10 @@
     else if (view === 'guide') content = profile() ? shell(guidePage()) : `<div class="welcome-page"><header class="welcome-header">${brand()}</header><main id="main-content" class="page-content guide-standalone" tabindex="-1">${guidePage()}</main></div>`;
     else content = shell(view === 'dashboard' ? dashboard() : view === 'history' ? historyPage() : view === 'complete' ? completionPage() : lessonPage());
     app.innerHTML = storageNotice() + content + modalHTML();
-    document.title = `${view === 'lesson' ? lessons[currentIndex].title : view === 'welcome' ? 'Apprendre les suites' : 'Votre parcours'} · Suites pas à pas`;
+    if (view === 'dashboard' && window.PC_APP) {
+      app.querySelector('#main-content').insertAdjacentHTML('afterbegin', '<nav class="pc-entrybar" aria-label="Autres matières"><button class="pc-entry" data-action="pc-premiere">Physique-Chimie · Première</button><button class="pc-entry" data-action="pc-terminale">Physique-Chimie · Terminale</button><button class="pc-entry" data-action="pc-bac">Je passe mon BAC</button><button class="pc-entry" data-action="pc-skills">Mes compétences PC</button></nav>');
+    }
+    document.title = `${view === 'lesson' ? lessons[currentIndex].title : view === 'welcome' ? 'Apprendre les suites' : 'Votre parcours'} · App’ Tle Suite + Physique/Chimie`;
     if (view === 'lesson' && solved) {
       document.getElementById('exercise-form')?.insertAdjacentHTML('afterend', '<button class="text-button retry-lesson" data-action="retry-lesson">Refaire cet exercice</button>');
     }
@@ -332,7 +335,10 @@
     const button = event.target.closest('[data-action]');
     if (!button || button.disabled) return;
     const action = button.dataset.action;
-    if (action === 'select-profile') {
+    if (action.startsWith('pc-') && profile() && window.PC_APP) {
+      const modes = {'pc-premiere':'Première','pc-terminale':'Terminale','pc-bac':'bac','pc-skills':'skills'};
+      window.PC_APP.open(profile(), () => { view = 'dashboard'; render(true); }, modes[action]);
+    } else if (action === 'select-profile') {
       state.activeProfileId = button.dataset.id;
       save(); view = 'dashboard'; render(true);
     } else if (action === 'switch-profile') {
@@ -375,6 +381,7 @@
     else if (action === 'delete-profile') { modal = 'delete'; render(); }
     else if (action === 'cancel-modal') { modal = null; render(); app.querySelector('[data-action="delete-profile"]')?.focus(); }
     else if (action === 'confirm-delete') {
+      window.PC_APP?.remove(state.activeProfileId);
       state.profiles = state.profiles.filter(person => person.id !== state.activeProfileId);
       state.activeProfileId = null; save(); modal = null; view = 'welcome'; render(true);
     }
